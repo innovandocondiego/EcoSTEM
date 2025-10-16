@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSTEM: Tablero de Residuos Escolares</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <audio id="sndClick" src="data:audio/wav;base64,UklGRoIAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRhIgAAAADgHwACAP7/AwA9/w==" preload="auto" muted></audio>
+    <audio id="sndDelete" src="data:audio/wav;base64,UklGRowAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRhJgAAAJz/AACZ/wAAAP8AAP7/AABO/wAAZf8AAJv/AACQ/wAAmv8AAG//AACe/wAAAP8AAP7/AACR/wAAh/8AAP//AAA=" preload="auto" muted></audio>
+    <audio id="sndExport" src="data:audio/wav;base64,UklGRnwAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRhOQAAAGYf/wAAAP8AAGUf/wAAAP8AAAAAAGIf/wAAAP8AAP7/AGIf/wAAAP8AAGcf/wAAAP8=" preload="auto" muted></audio>
+
+    <header class="main-header">
+        <div class="logo-area">
+            <img id="instLogo" src="logo_institucion.png" alt="Logo Institución" class="logo-placeholder" onerror="this.classList.add('hidden')">
+            <div class="header-text">
+                <h1 data-i18n="title">EcoSTEM</h1>
+                <p class="subtitle" data-i18n="subtitle">Registro y Análisis de Residuos Escolares</p>
+                <span class="badge" data-i18n="badge">Módulo STEM</span>
+            </div>
+        </div>
+        <div class="controls-area">
+            <select id="langSelect" class="control-select">
+                <option value="es">Español (ES)</option>
+                <option value="en">English (EN)</option>
+            </select>
+            <button id="themeToggle" class="control-btn" data-i18n="toggleTheme">Tema: Oscuro</button>
+            <button id="soundToggle" class="control-btn"></button>
+        </div>
+    </header>
+    
+    <main class="container">
+        <section class="panel branding-panel">
+            <h2 data-i18n="branding">Identidad Visual (Branding)</h2>
+            <p data-i18n="brandingNote">Coloca **logo_institucion.png** y **foto_equipo.png** en la raíz del proyecto para que aparezcan automáticamente. Usa los botones para cargar imágenes locales (solo se guardan en tu navegador).</p>
+            <div class="branding-controls">
+                <div class="branding-item">
+                    <img id="logoThumb" src="" alt="Logo Thumb" class="img-thumb hidden">
+                    <label class="btn-sm" for="logoUpload">Cambiar Logo</label>
+                    <input type="file" id="logoUpload" accept="image/png, image/jpeg" class="hidden">
+                    <button id="resetLogo" class="btn-sm btn-muted" data-i18n="resetLogo">Restablecer Logo</button>
+                </div>
+                <div class="branding-item">
+                    <img id="photoThumb" src="" alt="Foto Thumb" class="img-thumb hidden">
+                    <label class="btn-sm" for="photoUpload">Cambiar Foto</label>
+                    <input type="file" id="photoUpload" accept="image/png, image/jpeg" class="hidden">
+                    <button id="resetPhoto" class="btn-sm btn-muted" data-i18n="resetPhoto">Restablecer Foto</button>
+                </div>
+            </div>
+            <img id="teamPhoto" src="foto_equipo.png" alt="Foto Equipo" class="photo-placeholder" onerror="this.classList.add('hidden')">
+        </section>
+
+        <section class="panel form-panel">
+            <h2 data-i18n="quickEntry">Registro Rápido</h2>
+            <form id="dataForm" class="data-form">
+                <input type="date" id="inputDate" required placeholder="Fecha">
+                <input type="text" id="inputGroup" placeholder="Grupo/Curso">
+                <select id="inputCategory" required>
+                    <option value="" disabled selected data-i18n="category">Categoría</option>
+                    <option value="Reciclable" data-i18n="recyclable">Reciclable</option>
+                    <option value="Orgánico" data-i18n="organic">Orgánico</option>
+                    <option value="No reciclable" data-i18n="nonrecyclable">No Reciclable</option>
+                    <option value="Peligroso" data-i18n="hazardous">Peligroso</option>
+                </select>
+                <input type="number" id="inputAmount" required min="1" placeholder="Cantidad (unidades)">
+                <button type="submit" class="btn-primary" data-i18n="add">Agregar</button>
+            </form>
+
+            <div class="form-actions">
+                <label for="importFile" class="btn-secondary" data-i18n="import">Importar CSV/JSON</label>
+                <input type="file" id="importFile" accept=".csv, application/json" class="hidden">
+                <button id="downloadTemplate" class="btn-secondary" data-i18n="tplCsv">Descargar Plantilla CSV</button>
+                <button id="exportCsv" class="btn-secondary" data-i18n="exportCsv">Exportar CSV</button>
+                <button id="exportXlsx" class="btn-secondary" data-i18n="exportXlsx">Exportar XLSX</button>
+                <button id="exportPdf" class="btn-secondary btn-brand" data-i18n="exportPdf">Exportar PDF</button>
+                <button id="wipeData" class="btn-danger" data-i18n="wipe">Borrar Todo</button>
+            </div>
+        </section>
+
+        <section class="panel tpl-panel">
+            <h2 data-i18n="tplCsv">Plantilla CSV</h2>
+            <p>Formato de ejemplo (separador: coma):</p>
+            <pre>fecha,grupo,categoria,cantidad
+2025-10-10,7A,Reciclable,32
+2025-10-11,7B,Peligroso,2</pre>
+            <button id="downloadTemplateBottom" class="btn-secondary" data-i18n="tplCsv">Descargar Plantilla CSV</button>
+        </section>
+
+        <section class="panel stats-panel">
+            <h2>Estadísticas Generales</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <p class="stat-label" data-i18n="stats.records">Registros</p>
+                    <span id="statRecords" class="stat-value">0</span>
+                </div>
+                <div class="stat-card">
+                    <p class="stat-label" data-i18n="stats.units">Unidades Totales</p>
+                    <span id="statUnits" class="stat-value">0</span>
+                </div>
+                <div class="stat-card dominant-card">
+                    <p class="stat-label" data-i18n="stats.top">Categoría Dominante</p>
+                    <span id="statTop" class="stat-value stat-top-category">N/A</span>
+                </div>
+                <div class="stat-card list-card">
+                    <p class="stat-label" data-i18n="stats.groups">Grupos Participantes</p>
+                    <span id="statGroups" class="stat-value-list"></span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel table-panel">
+            <h2>Tabla de Registros</h2>
+            <div class="table-scroll">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th data-i18n="date">Fecha</th>
+                            <th data-i18n="group">Grupo</th>
+                            <th data-i18n="category">Categoría</th>
+                            <th data-i18n="amount">Cantidad</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataBody">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel viz-panel">
+            <h2 data-i18n="viz">Visualizaciones Dinámicas</h2>
+            <p class="viz-note" data-i18n="vizNote">Gráficos actualizados en tiempo real al agregar/eliminar datos.</p>
+            <div class="charts-container">
+                <div class="chart-box">
+                    <canvas id="barChart"></canvas>
+                    <button class="btn-secondary btn-sm" data-i18n="dlBar" data-chart="barChart">Descargar Barras (PNG)</button>
+                </div>
+                <div class="chart-box">
+                    <canvas id="pieChart"></canvas>
+                    <button class="btn-secondary btn-sm" data-i18n="dlPie" data-chart="pieChart">Descargar Torta (PNG)</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="main-footer">
+        <p data-i18n="footer">EcoSTEM | Proyecto de Módulo STEM | Licencia MIT. ¡Replica, mejora y comparte!</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
